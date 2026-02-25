@@ -1,0 +1,30 @@
+services:
+  elasticsearch:
+    image: elasticsearch:8.11.0
+    container_name: ecommerce_elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+
+  backend:
+    build: ./Ecommerce-Dev-Backenddemo
+    container_name: ecommerce_backend
+    restart: always
+    ports:
+      - "5001:5001"
+    env_file:
+      - ./Ecommerce-Dev-Backenddemo/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - elasticsearch
+
+  frontend:
+    build: ./Ecommerce-Dev-Frontend
+    container_name: ecommerce_frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
